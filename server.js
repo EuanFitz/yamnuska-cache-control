@@ -3,6 +3,8 @@ const helmet = require('helmet');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+const path = require('path');
+
 // Use Helmet for security headers
 app.use(helmet());
 
@@ -10,17 +12,17 @@ app.use(helmet());
 app.use('/static', express.static('public', {
     setHeaders: (res, path) => {
         if (path.endsWith('.css')) {
-            res.set('Cache-Control', 'max-age=86400'); // Cache for 24 hours
+            res.set('Cache-Control', 'public, max-age=86400, immutable'); // Cache for 24 hours
         }
         if (path.endsWith('.jpg') || path.endsWith('.png')) {
-            res.set('Cache-Control', 'max-age=2592000'); // Cache images for 30 days
+            res.set('Cache-Control', 'public, max-age=2592000, immutable'); // Cache images for 30 days
         }
     }
 }));
 
 // Route for the home page
 app.get('/', (req, res) => {
-    res.send('Welcome to Yamnuska Mountain Resort!');
+    res.sendFile(path.join(__dirname, 'views', 'index.html'));
 });
 
 // Real-time weather endpoint (no cache due to dynamic content)
@@ -54,6 +56,24 @@ app.get('/user/profile', (req, res) => {
 app.get('/user/booking', (req, res) => {
     res.set('Cache-Control', 'no-store'); // No cache for booking data
     res.json({ bookingId: 'XYZ123', liftPasses: 4 });
+});
+
+// Live ski conditions endpoint (no cache due to frequently updated information)
+app.get('/live-ski-conditions', (req, res) => {
+    res.set('Cache-Control', 'no-store'); // No cache live updates
+    res.json({ snow: '16 cm', status: 'Open' });
+});
+
+// Resort analyitics endpoint (30 seconds)
+app.get('/resort-analytics', (req, res) => {
+    res.set('Cache-Control', 'max-age=30'); // 30 seconds
+    res.json({ review: "is good:)" });
+});
+
+// Event schedule endpoint ()
+app.get('/event-schedule', (req, res) => {
+    res.set('Cache-Control', 'max-age=86400'); // 24 hours
+    res.json({ event: "Rail Jam", time:"now"});
 });
 
 // Start the server
